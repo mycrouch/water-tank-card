@@ -1,7 +1,7 @@
 // Water Tank Card
 // A row of connected rainwater tanks filled from one level sensor,
 // a 7-day level trend, and optional soil-moisture tiles.
-const WTC_VERSION = "1.0.0";
+const WTC_VERSION = "1.1.0";
 console.info(`%c WATER-TANK-CARD %c v${WTC_VERSION} `, "color:#fff;background:#3d7fd9;font-weight:bold", "color:#3d7fd9;background:#fff;font-weight:bold");
 
 class WaterTankCard extends HTMLElement {
@@ -148,33 +148,41 @@ class WaterTankCard extends HTMLElement {
   // Upright ribbed poly tanks joined along the base; one level fills them all.
   _tanksSvg(pct) {
     const n = Math.max(1, Math.min(8, this._config.tanks || 1));
-    const W = 320, H = 150, gap = n > 4 ? 8 : 14, tw = (W - 40 - gap * (n - 1)) / n, top = 16, bot = 128, h = bot - top, ry = Math.min(7, tw / 7);
+    const W = 320, H = 190, gap = n > 4 ? 8 : 18, tw = Math.min(62, (W - 40 - gap * (n - 1)) / n), top = 16, bot = 168, h = bot - top, ry = Math.min(7, tw / 7);
     const p = pct === null ? 0 : Math.max(0, Math.min(100, pct));
     const wl = bot - h * p / 100;
     const uid = this._uid || (this._uid = Math.random().toString(36).slice(2, 7));
+    const base = /^#[0-9a-f]{6}$/i.test(this._config.colour || "") ? this._config.colour : "#e6d8b4";
+    const sh = (f) => { const n = parseInt(base.slice(1), 16), ch = (v) => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
+      return `rgb(${ch(n >> 16)},${ch((n >> 8) & 255)},${ch(n & 255)})`; };
     let s = `<defs>
-      <linearGradient id="sh${uid}" x1="0" x2="1"><stop offset="0" stop-color="#b9c3cc"/><stop offset=".35" stop-color="#e9edf1"/><stop offset=".65" stop-color="#d7dde3"/><stop offset="1" stop-color="#a7b1bb"/></linearGradient>
-      <linearGradient id="wt${uid}" x1="0" x2="1"><stop offset="0" stop-color="#3d7fd9" stop-opacity=".55"/><stop offset=".4" stop-color="#6aa7ee" stop-opacity=".45"/><stop offset="1" stop-color="#3d7fd9" stop-opacity=".6"/></linearGradient>
+      <linearGradient id="sh${uid}" x1="0" x2="1"><stop offset="0" stop-color="${sh(-.22)}"/><stop offset=".3" stop-color="${sh(.35)}"/><stop offset=".6" stop-color="${sh(.1)}"/><stop offset="1" stop-color="${sh(-.28)}"/></linearGradient>
+      <radialGradient id="tp${uid}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="${sh(.45)}"/><stop offset="1" stop-color="${sh(-.12)}"/></radialGradient>
+      <linearGradient id="wt${uid}" x1="0" x2="1"><stop offset="0" stop-color="#2f74d0" stop-opacity=".42"/><stop offset=".4" stop-color="#5b9be6" stop-opacity=".3"/><stop offset="1" stop-color="#2f74d0" stop-opacity=".48"/></linearGradient>
       <linearGradient id="pp${uid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#8f9aa5"/><stop offset=".5" stop-color="#c9d0d7"/><stop offset="1" stop-color="#7c8792"/></linearGradient>
     </defs>
     <ellipse cx="${W / 2}" cy="${bot + 12}" rx="${W / 2 - 8}" ry="6" fill="#000" opacity=".06"/>`;
-    if (n > 1) s += `<rect x="14" y="${bot - 8}" width="${W - 28}" height="6" rx="3" fill="url(#pp${uid})"/>`;
+    if (n > 1) { const px = (W - (n * tw + (n - 1) * gap)) / 2 - 8; s += `<rect x="${px}" y="${bot - 8}" width="${W - 2 * px}" height="6" rx="3" fill="url(#pp${uid})"/>`; }
     for (let i = 0; i < n; i++) {
-      const x = 20 + i * (tw + gap), cx = x + tw / 2;
-      s += `<path d="M${x} ${top} a${tw / 2} ${ry} 0 0 1 ${tw} 0 v${h} a${tw / 2} ${ry} 0 0 1 ${-tw} 0z" fill="url(#sh${uid})" stroke="#9aa4ae" stroke-width=".8"/>`;
-      for (let k = 0; k < 14; k++) s += `<path d="M${x} ${(top + 8 + k * (h - 10) / 14).toFixed(1)} a${tw / 2} ${ry} 0 0 0 ${tw} 0" fill="none" stroke="#aeb8c2" stroke-width=".7" opacity=".7"/>`;
+      const x0 = (W - (n * tw + (n - 1) * gap)) / 2, x = x0 + i * (tw + gap), cx = x + tw / 2;
+      // smooth slimline body with a rounded shoulder
+      s += `<path d="M${x} ${top + 5} q0 -5 5 -5 h${tw - 10} q5 0 5 5 v${h - 5} a${tw / 2} ${ry} 0 0 1 ${-tw} 0z" fill="url(#sh${uid})" stroke="${sh(-.35)}" stroke-width=".8"/>`;
+      // moulded name plate
+      s += `<rect x="${cx - tw * 0.28}" y="${top + 12}" width="${tw * 0.56}" height="${Math.max(6, tw * 0.17)}" rx="1.5" fill="none" stroke="${sh(-.3)}" stroke-width=".7" opacity=".8"/>`;
+      for (let k = 0; k < 3; k++) s += `<line x1="${cx - tw * 0.2}" x2="${cx + tw * 0.2}" y1="${top + 14.5 + k * Math.max(1.6, tw * 0.045)}" y2="${top + 14.5 + k * Math.max(1.6, tw * 0.045)}" stroke="${sh(-.3)}" stroke-width=".6" opacity=".6"/>`;
       s += `<clipPath id="c${uid}${i}"><path d="M${x + 2} ${top} h${tw - 4} v${h} a${tw / 2 - 2} ${ry - 1} 0 0 1 ${-(tw - 4)} 0z"/></clipPath>`;
       if (p > 0) s += `<g clip-path="url(#c${uid}${i})"><rect x="${x}" y="${wl}" width="${tw}" height="${bot - wl + ry}" fill="url(#wt${uid})"/>
         <ellipse cx="${cx}" cy="${wl}" rx="${tw / 2 - 2}" ry="${ry - 1.5}" fill="#9cc8f7" opacity=".8"/>
         <ellipse cx="${cx}" cy="${wl}" rx="${tw / 2 - 2}" ry="${ry - 1.5}" fill="none" stroke="#fff" stroke-opacity=".5"/></g>`;
-      s += `<ellipse cx="${cx}" cy="${top}" rx="${tw / 2}" ry="${ry}" fill="#eef1f4" stroke="#9aa4ae" stroke-width=".8"/>
-        <circle cx="${cx}" cy="${top - 1}" r="${Math.min(4, tw / 12)}" fill="#59636e"/>
-        <rect x="${x + 5}" y="${top + 12}" width="3" height="${h - 24}" rx="1.5" fill="#fff" opacity=".35"/>`;
+      s += `<ellipse cx="${cx}" cy="${top + 1}" rx="${tw / 2 - 3}" ry="${ry - 1.5}" fill="url(#tp${uid})" stroke="${sh(-.3)}" stroke-width=".6"/>
+        <ellipse cx="${cx - tw * 0.12}" cy="${top}" rx="${tw * 0.16}" ry="${Math.max(2, ry * 0.5)}" fill="${sh(.15)}" stroke="${sh(-.35)}" stroke-width=".7"/>
+        <rect x="${x + 6}" y="${top + 8}" width="3" height="${h - 20}" rx="1.5" fill="#fff" opacity=".3"/>`;
       if (n > 1) s += `<rect x="${cx - 4}" y="${bot - 10}" width="8" height="10" fill="url(#pp${uid})"/>`;
       if (n > 1) s += `<text x="${cx}" y="${bot + 22}" text-anchor="middle" font-size="9" fill="#8b939d">${i + 1}</text>`;
     }
-    s += `<rect x="${20 + tw / 2 - 6}" y="${top - 12}" width="12" height="7" rx="2" fill="#3d7fd9"/>`;
-    const lx = 20 + n * (tw + gap) - gap;
+    const x0 = (W - (n * tw + (n - 1) * gap)) / 2;
+    s += `<rect x="${x0 + tw / 2 + tw * 0.1}" y="${top - 6}" width="11" height="6" rx="2" fill="#3d7fd9"/>`;
+    const lx = x0 + n * (tw + gap) - gap;
     s += `<path d="M${lx} ${top + 6} h${Math.min(10, W - lx - 4)} v18" fill="none" stroke="url(#pp${uid})" stroke-width="4" stroke-linecap="round"/>`;
     if (p >= 99) {
       const ox = lx + Math.min(10, W - lx - 4);
@@ -258,12 +266,13 @@ const WTC_SCHEMA = [
     { name: "low_level", selector: { number: { mode: "box", min: 0, max: 100, unit_of_measurement: "%" } } },
     { name: "days", selector: { number: { mode: "box", min: 1, max: 30 } } },
   ] },
+  { name: "colour", selector: { text: {} } },
   { name: "rain", selector: { entity: { domain: "sensor", device_class: "precipitation" } } },
   { name: "soil", selector: { entity: { multiple: true, domain: "sensor", device_class: "moisture" } } },
 ];
 const WTC_LABELS = {
   title: "Title", level: "Tank level sensor (%)", tanks: "Number of tanks", tank_capacity: "Capacity per tank",
-  low_level: "Low alert level", days: "Trend days", rain: "Daily rain sensor", soil: "Soil moisture sensors",
+  low_level: "Low alert level", colour: "Tank colour (hex, e.g. #e6d8b4)", days: "Trend days", rain: "Daily rain sensor", soil: "Soil moisture sensors",
 };
 
 class WaterTankCardEditor extends HTMLElement {

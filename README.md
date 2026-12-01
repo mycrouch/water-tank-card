@@ -8,7 +8,7 @@ A Home Assistant Lovelace card for rainwater tanks. It draws a row of connected 
 
 ## Features
 
-- **Connected tanks.** One to eight upright ribbed tanks joined along the base, all at the level your sensor reports. When the level reaches 99% or more, water runs from the overflow.
+- **Connected tanks.** One to eight upright slimline poly tanks, in your tank's colour, joined along the base, all at the level your sensor reports. When the level reaches 99% or more, water runs from the overflow.
 - **Litres, not just percent.** Set the number of tanks and each one's capacity and the card shows litres stored and the total.
 - **Status.** Normal, Nearly full, Full · overflowing, Low (at or below your low-alert level) or Offline.
 - **The week so far.** A level trend with your low-alert line, the litres gained or used, and the rain that fell over the same period. Both come from the recorder's long-term statistics, so they cover the whole window even if you've just added the card.
@@ -38,6 +38,7 @@ level: sensor.water_tank_level         # required, 0–100 %
 tanks: 4                                # tanks connected together
 tank_capacity: 750                      # litres per tank
 low_level: 10                           # %, low alert line and status
+colour: "#e6d8b4"                       # tank colour
 days: 7                                 # trend window
 rain: sensor.weather_station_daily_rain # daily rain total (mm)
 soil:
@@ -55,6 +56,7 @@ soil:
 | `days` | `7` | Length of the trend and the change figure. |
 | `rain` | none | A daily rain sensor with `state_class: total_increasing`. The card sums it over the trend window. |
 | `soil` | none | Soil moisture sensors in percent. Names have any "Soil Moisture" prefix removed. |
+| `colour` | `#e6d8b4` | Tank colour as a hex value (the default is a sandstone poly). |
 | `title` | `Water tanks` | Card title. |
 
 ## Notes
