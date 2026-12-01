@@ -1,7 +1,7 @@
 // Water Tank Card
 // A row of connected rainwater tanks filled from one level sensor,
 // a 7-day level trend, and optional soil-moisture tiles.
-const WTC_VERSION = "1.2.0";
+const WTC_VERSION = "1.3.0";
 console.info(`%c WATER-TANK-CARD %c v${WTC_VERSION} `, "color:#fff;background:#3d7fd9;font-weight:bold", "color:#3d7fd9;background:#fff;font-weight:bold");
 
 class WaterTankCard extends HTMLElement {
@@ -95,7 +95,7 @@ class WaterTankCard extends HTMLElement {
       .f2{font-size:17px}
       .why{font-size:12.5px;color:var(--secondary-text-color,#727272);margin-top:2px}
       .right{margin-left:auto;text-align:right}
-      svg.tanks{display:block;width:100%;height:auto;margin:6px 0 2px;cursor:pointer}
+      svg.tanks{display:block;width:100%;height:auto;max-height:var(--wtc-art,none);margin:6px 0 2px;cursor:pointer}
       .spark{display:flex;justify-content:space-between;font-size:12px;color:var(--secondary-text-color,#727272);margin:10px 0 5px}
       .ax{display:flex;justify-content:space-between;font-size:10px;color:var(--secondary-text-color,#727272);margin-top:3px}
       .soilh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px}
@@ -131,6 +131,7 @@ class WaterTankCard extends HTMLElement {
     const $ = (id) => root.getElementById(id);
     this._$ = $;
     $("title").textContent = this._config.title || "Water tanks";
+    if (this._config.art_height) root.querySelector("ha-card").style.setProperty("--wtc-art", `${this._config.art_height}px`);
     const more = (id) => { if (!id) return; const ev = new Event("hass-more-info", { bubbles: true, composed: true }); ev.detail = { entityId: id }; this.dispatchEvent(ev); };
     $("top").addEventListener("click", () => more(this._config.level));
     $("art").addEventListener("click", () => more(this._config.level));
@@ -267,13 +268,14 @@ const WTC_SCHEMA = [
     { name: "days", selector: { number: { mode: "box", min: 1, max: 30 } } },
   ] },
   { name: "colour", selector: { text: {} } },
+  { name: "art_height", selector: { number: { mode: "box", min: 80, max: 400, unit_of_measurement: "px" } } },
   { name: "gap", selector: { number: { mode: "box", min: 0, max: 30, unit_of_measurement: "px" } } },
   { name: "rain", selector: { entity: { domain: "sensor", device_class: "precipitation" } } },
   { name: "soil", selector: { entity: { multiple: true, domain: "sensor", device_class: "moisture" } } },
 ];
 const WTC_LABELS = {
   title: "Title", level: "Tank level sensor (%)", tanks: "Number of tanks", tank_capacity: "Capacity per tank",
-  low_level: "Low alert level", colour: "Tank colour (hex, e.g. #e6d8b4)", gap: "Space between tanks", days: "Trend days", rain: "Daily rain sensor", soil: "Soil moisture sensors",
+  low_level: "Low alert level", colour: "Tank colour (hex, e.g. #e6d8b4)", gap: "Space between tanks", art_height: "Maximum tank drawing height", days: "Trend days", rain: "Daily rain sensor", soil: "Soil moisture sensors",
 };
 
 class WaterTankCardEditor extends HTMLElement {
