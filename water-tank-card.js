@@ -1,7 +1,7 @@
 // Water Tank Card
 // A row of connected rainwater tanks filled from one level sensor,
 // a 7-day level trend, and optional soil-moisture tiles.
-const WTC_VERSION = "1.1.0";
+const WTC_VERSION = "1.2.0";
 console.info(`%c WATER-TANK-CARD %c v${WTC_VERSION} `, "color:#fff;background:#3d7fd9;font-weight:bold", "color:#3d7fd9;background:#fff;font-weight:bold");
 
 class WaterTankCard extends HTMLElement {
@@ -148,7 +148,7 @@ class WaterTankCard extends HTMLElement {
   // Upright ribbed poly tanks joined along the base; one level fills them all.
   _tanksSvg(pct) {
     const n = Math.max(1, Math.min(8, this._config.tanks || 1));
-    const W = 320, H = 190, gap = n > 4 ? 8 : 18, tw = Math.min(62, (W - 40 - gap * (n - 1)) / n), top = 16, bot = 168, h = bot - top, ry = Math.min(7, tw / 7);
+    const W = 320, H = 190, gap = Math.max(0, Math.min(30, this._config.gap ?? 1)), tw = Math.min(62, (W - 40 - gap * (n - 1)) / n), top = 16, bot = 168, h = bot - top, ry = Math.min(7, tw / 7);
     const p = pct === null ? 0 : Math.max(0, Math.min(100, pct));
     const wl = bot - h * p / 100;
     const uid = this._uid || (this._uid = Math.random().toString(36).slice(2, 7));
@@ -267,12 +267,13 @@ const WTC_SCHEMA = [
     { name: "days", selector: { number: { mode: "box", min: 1, max: 30 } } },
   ] },
   { name: "colour", selector: { text: {} } },
+  { name: "gap", selector: { number: { mode: "box", min: 0, max: 30, unit_of_measurement: "px" } } },
   { name: "rain", selector: { entity: { domain: "sensor", device_class: "precipitation" } } },
   { name: "soil", selector: { entity: { multiple: true, domain: "sensor", device_class: "moisture" } } },
 ];
 const WTC_LABELS = {
   title: "Title", level: "Tank level sensor (%)", tanks: "Number of tanks", tank_capacity: "Capacity per tank",
-  low_level: "Low alert level", colour: "Tank colour (hex, e.g. #e6d8b4)", days: "Trend days", rain: "Daily rain sensor", soil: "Soil moisture sensors",
+  low_level: "Low alert level", colour: "Tank colour (hex, e.g. #e6d8b4)", gap: "Space between tanks", days: "Trend days", rain: "Daily rain sensor", soil: "Soil moisture sensors",
 };
 
 class WaterTankCardEditor extends HTMLElement {

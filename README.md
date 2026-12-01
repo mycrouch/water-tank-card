@@ -57,6 +57,7 @@ soil:
 | `rain` | none | A daily rain sensor with `state_class: total_increasing`. The card sums it over the trend window. |
 | `soil` | none | Soil moisture sensors in percent. Names have any "Soil Moisture" prefix removed. |
 | `colour` | `#e6d8b4` | Tank colour as a hex value (the default is a sandstone poly). |
+| `gap` | `1` | Space between tanks in pixels. `1` draws them hard against each other. |
 | `title` | `Water tanks` | Card title. |
 
 ## Notes
